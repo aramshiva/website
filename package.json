@@ -22,7 +22,7 @@
     "lucide-react": "^0.545.0",
     "motion": "^12.18.1",
     "next": "15.3.8",
-    "next-auth": "^5.0.0-beta.28",
+    "next-auth": "5.0.0-beta.32",
     "radix-ui": "^1.4.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
