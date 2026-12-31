@@ -1,68 +1,37 @@
-import PhotosPage from "./components/Photos";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { SiLinkedIn, SiGithub, SiReaddotcv, SiInstagram } from "react-icons/si";
+import { FLICKR, getPhotos } from "@/lib/flickr";
+import { caslon } from "../fonts/caslon";
+import Gallery from "./components/Gallery";
+import styles from "./gallery.module.css";
 
 export const metadata: Metadata = {
   title: "Photos by Aram Shiva",
-  description: "A collection of photos by Aram Shiva",
-  openGraph: {
-    images: ["/og.png"],
-    siteName: "Photos by Aram Shiva",
-  },
+  description: "Photos by Aram Shiva",
+  openGraph: { title: "Photos by Aram Shiva", siteName: "Aram Shiva", type: "website" },
+  alternates: { types: { "application/rss+xml": "/photos/feed.xml" } },
 };
 
-export default function Home() {
+export default async function Photos() {
   return (
-    <>
-      <head>
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="Photos"
-          href="/feed.xml"
-        />
-      </head>
-      <div className="font-satoshi text-[#374151] [&_a]:decoration-amber-500 [&_a]:hover:text-amber-800 [&_a]:underline [&_a]:font-medium">
-        <div className="w-screen">
-          <div className="sm:px-30 px-8">
-            <div className="pt-20 pb-7 flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <Link href="/">
-                  <Image
-                    src="/shapes/1.svg"
-                    alt="shape"
-                    width={25}
-                    height={25}
-                  />
-                </Link>
-                <Link href="/photos" className="!no-underline">
-                  photos
-                </Link>
-                <Link href="/guestbook" className="!no-underline">
-                  guestbook
-                </Link>
-              </div>
-              <nav className="flex gap-4 text-[#374151] text-xl">
-                <Link href="https://www.instagram.com/aramshva/">
-                  <SiInstagram />
-                </Link>
-                <Link href="https://github.com/aramshiva">
-                  <SiGithub />
-                </Link>
-                <Link href="https://www.linkedin.com/in/armsh/">
-                    <SiLinkedIn />
-                  </Link>
-                <Link href="/resume.pdf">
-                  <SiReaddotcv />
-                </Link>
-              </nav>
-            </div>
-          </div>
-        </div>
-      </div>
-      <PhotosPage />
-    </>
+    <div className={caslon}>
+      <Gallery photos={await getPhotos()} flickr={FLICKR}>
+        <header className={styles.masthead}>
+          <h1>
+            Photos <span>by Aram Shiva</span>
+          </h1>
+          <nav aria-label="Links">
+            <a href={FLICKR} className={styles.quiet}>Flickr</a>
+            <Link href="/guestbook" className={styles.quiet}>Guestbook</Link>
+            <Link href="/" className={styles.quiet}>Home</Link>
+          </nav>
+          <p>
+            <span>Panasonic LUMIX S5IIX</span>
+            <span>Sigma 28–70mm ƒ/2.8</span>
+            <span>iPhone 18 Pro</span>
+          </p>
+        </header>
+      </Gallery>
+    </div>
   );
 }

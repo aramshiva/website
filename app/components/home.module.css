@@ -1,0 +1,178 @@
+.home {
+  --side: clamp(14px, 2.6vw, 40px);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  background: #000;
+  color: #fff;
+  font-family: var(--archivo), Arial, sans-serif;
+  font-weight: 700;
+  font-stretch: 108%;
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.home[data-lit="true"] .wall {
+  opacity: 1;
+}
+
+.name {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  font-family: var(--huber), Arial, sans-serif;
+  font-weight: 400;
+  font-stretch: normal;
+  font-size: min(32.5vw, 74svh);
+  line-height: 0.8;
+}
+.name button {
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.name span {
+  transition: opacity 0.7s ease;
+}
+.home[data-lit="true"] .name span {
+  opacity: 0;
+}
+
+.links {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px 40px;
+  padding: 0 var(--side) calc(var(--side) * 0.6);
+  transition: opacity 0.15s ease;
+}
+.home[data-leaving="true"] .links {
+  opacity: 0;
+  pointer-events: none;
+}
+.work,
+.rooms {
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.rooms {
+  text-align: right;
+}
+.rooms p {
+  padding-bottom: 6px;
+  color: #b4b6bd;
+}
+.links a,
+.links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+.links a:active,
+.links button:active {
+  transform: scale(0.97);
+}
+.elsewhere {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  font-size: 15px;
+  color: #b4b6bd;
+}
+.elsewhere button {
+  cursor: pointer;
+}
+
+.home :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.work a {
+  white-space: pre;
+}
+.work span,
+.rooms a:focus-visible {
+  color: var(--own);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rooms a:hover {
+    color: var(--own);
+  }
+  .elsewhere :is(a, button):hover {
+    color: #fff;
+  }
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (orientation: portrait) {
+  .name {
+    font-size: min(60vw, 40svh);
+    line-height: 0.76;
+  }
+  .name span {
+    display: block;
+  }
+  .links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .work,
+  .rooms {
+    font-size: clamp(15px, 4.6vw, 26px);
+  }
+  .rooms {
+    padding-top: 10px;
+    text-align: left;
+  }
+  .rooms p {
+    padding: 0;
+  }
+  .rooms ul {
+    display: flex;
+    gap: 28px;
+  }
+  .elsewhere {
+    gap: 0 clamp(10px, 3.6vw, 20px);
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .links {
+    gap: 0 32px;
+  }
+  .work,
+  .rooms {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links a:active,
+  .links button:active {
+    transform: none;
+  }
+}

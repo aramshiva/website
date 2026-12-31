@@ -1,0 +1,173 @@
+.room {
+  --out: cubic-bezier(.19, 1, .22, 1);
+  --side: clamp(14px, 2.6vw, 40px);
+  --ink: #111;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--ink);
+  font-family: var(--caslon-text), Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  transition: color .9s ease;
+}
+.room[data-dark="true"] { --ink: #fff; }
+.paint { position: fixed; inset: 0; z-index: -1; transition: background-color .9s ease; }
+
+.top { display: flex; justify-content: space-between; align-items: flex-start; padding: var(--side) var(--side) 0; }
+.top h1, .masthead h1 {
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(56px, 11vw, 168px);
+  line-height: .9;
+  letter-spacing: -.025em;
+}
+.masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; padding: var(--side) var(--side) 0; }
+.masthead h1 { grid-row: 1 / 3; font-size: clamp(88px, 12vw, 240px); }
+/* .488 is the ratio of the two lines' advance widths */
+.masthead h1 span { display: block; font-size: .488em; line-height: 1; letter-spacing: -.025em; white-space: nowrap; }
+.masthead nav { align-self: start; display: flex; justify-content: flex-end; gap: 16px; }
+.masthead p { grid-column: 2; align-self: end; text-align: right; }
+.masthead p span { display: block; }
+.quiet { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+.hang {
+  --gap: clamp(8px, 1vw, 16px);
+  display: grid;
+  gap: var(--gap);
+  padding: clamp(16px, 2.4vw, 36px) var(--side) 0;
+}
+.row, .pair, .huge { display: flex; gap: var(--gap); }
+.row { flex: var(--wide) 1 calc(var(--gaps) * var(--gap)); min-width: 0; }
+.hang a {
+  position: relative;
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+  transition: transform .15s ease;
+}
+.hang a:active { transform: scale(.985); }
+.hang img { position: absolute; inset: 0; object-fit: cover; }
+
+.huge { margin-block: var(--gap); }
+.huge:first-child { margin-top: 0; }
+.huge[data-flip="true"] { flex-direction: row-reverse; }
+.side { position: relative; flex: var(--wide) 1 0; min-width: 0; }
+.side > div { position: absolute; inset: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.side .row { flex: calc(100 / var(--wide)) 1 0; min-height: 0; }
+.side .row a { aspect-ratio: auto; }
+
+.spectrum {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 0 auto;
+  width: calc(var(--side) - 6px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.spectrum::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 14px;
+  background: var(--colors);
+  transform-origin: right;
+  transition: transform .2s var(--out);
+}
+.mark {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  width: 22px;
+  height: 4px;
+  background: var(--ink);
+  transition: background-color .9s ease;
+}
+.room[data-grabbed] .spectrum { cursor: grabbing; }
+.room[data-grabbed] .spectrum::before { transform: scaleX(1.6); }
+.room[data-grabbed] .paint { transition-duration: .15s; }
+
+.hang img, .picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgb(0 0 0 / .1) center / cover;
+  color: transparent;
+}
+.hang img { box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 5px 14px rgb(0 0 0 / .16); }
+.picture { display: block; flex: none; aspect-ratio: var(--ratio); }
+.picture img { view-transition-name: photo; box-shadow: 0 2px 4px rgb(0 0 0 / .12), 0 18px 44px rgb(0 0 0 / .22); }
+
+.viewer { transition: background-color .6s ease, color .6s ease; position: fixed; inset: 0; outline: none; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+.viewer::backdrop { background: none; }
+
+.label { max-width: 330px; }
+.title {
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  margin-bottom: 6px;
+}
+
+.end { display: flex; justify-content: center; padding: 8svh var(--side) 10svh; }
+.button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 22px;
+  background: #111;
+  color: #fff;
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: 22px;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.button:active { transform: scale(.97); }
+.room[data-dark="true"] .button { background: #fff; color: #111; }
+
+.single { display: flex; align-items: flex-end; gap: clamp(20px, 3vw, 48px); min-height: 100svh; padding: var(--side); }
+.single .picture { width: min(72vw, (100svh - 2 * var(--side)) * var(--ratio)); }
+.label p { max-width: 60ch; margin-bottom: 12px; }
+.label nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 20px; }
+
+.room :is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .quiet:hover { text-decoration-thickness: 2px; }
+  .button:hover { background: #333; }
+  .spectrum:hover::before { transform: scaleX(1.6); }
+  .room[data-dark="true"] .button:hover { background: #ddd; }
+}
+
+@media (orientation: portrait) {
+  .masthead h1 { grid-area: 1 / 1 / 2 / 3; font-size: 35.5vw; }
+  .masthead nav { grid-area: 2 / 2; align-self: end; margin-bottom: -12px; }
+  .masthead p { grid-area: 2 / 1; margin-top: max(12px, 4vw); text-align: left; }
+
+  .hang { --gap: 6px; padding: 16px 20px 0 6px; }
+  .pair, .huge, .huge[data-flip="true"] { flex-direction: column; }
+  .pair .row, .huge > a { flex: none; }
+  .side { flex: none; }
+  .side > div { position: static; }
+  .side .row { flex: none; }
+  .side .row a { aspect-ratio: var(--ratio); }
+  .spectrum { width: 20px; }
+  .spectrum::before { width: 8px; }
+  .mark { width: 14px; }
+
+  .single { flex-direction: column; align-items: stretch; justify-content: center; padding: 0 0 var(--side); }
+  .single .picture { width: min(100vw, 72svh * var(--ratio)); }
+  .label { max-width: none; padding: 0 var(--side); }
+}
+@media (max-width: 389px) {
+  .masthead p { grid-column: 1 / 3; }
+  .masthead nav { grid-area: 3 / 1 / 4 / 3; justify-content: flex-start; margin: 0 0 -12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hang a:active, .button:active { transform: none !important; }
+}

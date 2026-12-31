@@ -1,0 +1,347 @@
+.first {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 72svh;
+  color: var(--ink);
+  transition: background-color 0.9s ease, color 0.9s ease;
+}
+.first[data-dark="true"] {
+  --ink: #fff;
+}
+.first[data-dark="true"] .pen > button {
+  background: #fff;
+  color: #111;
+}
+.answer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: #81d03b;
+  transition: opacity 0.9s ease;
+}
+.first[data-flash="good"] .answer,
+.first[data-flash="bad"] .answer {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+.first[data-flash="bad"] .answer {
+  background: #ff4a2e;
+}
+
+.pen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(20px, 2.4vw, 36px);
+  margin-top: auto;
+  padding: 48px var(--side) calc(var(--side) + 12px);
+}
+.pen > button {
+  cursor: pointer;
+}
+.pen textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-height: 60svh;
+  resize: none;
+  background: none;
+  color: inherit;
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(44px, 7vw, 116px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.pen ::placeholder {
+  color: inherit;
+  opacity: 0.66;
+}
+.pen :is(textarea, .print):focus-visible,
+.pen button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.rest {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 260px) auto;
+  align-items: end;
+  gap: clamp(20px, 3vw, 48px);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.5s var(--out), visibility 0s 0.35s;
+}
+.pen[data-begun="true"] .rest {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.walls {
+  display: flex;
+}
+.unseen,
+.walls legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.walls label {
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.walls label:active {
+  transform: scale(0.94);
+}
+.walls label:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.walls label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.walls input {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  outline: none;
+}
+.pad {
+  position: relative;
+  background: #fff;
+  color: #111;
+}
+.pad::after {
+  content: "";
+  position: absolute;
+  inset: auto 16px 26% 16px;
+  height: 2px;
+  background: #111;
+  pointer-events: none;
+}
+.pad svg {
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pad span {
+  position: absolute;
+  left: 16px;
+  bottom: calc(26% + 6px);
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(32px, 3vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  opacity: 0.62;
+  pointer-events: none;
+}
+.again {
+  position: absolute;
+  right: 10px;
+  top: 0;
+}
+.ink {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.print {
+  width: 100%;
+  min-height: 44px;
+  background: none;
+  border-bottom: 2px solid currentColor;
+  color: inherit;
+}
+.print,
+.name {
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.status {
+  position: absolute;
+  left: var(--side);
+  bottom: 10px;
+}
+
+.mine,
+.book article,
+.desk article {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding: clamp(28px, 4vw, 64px) var(--side) var(--side);
+}
+.mine {
+  margin-top: auto;
+  padding-bottom: calc(var(--side) + 28px);
+}
+.shelf {
+  display: flex;
+}
+.book article {
+  flex: var(--share) 1 0;
+  min-width: 0;
+}
+.book article,
+.desk article {
+  background: var(--wall);
+  color: #111;
+}
+.book article[data-coat="true"] {
+  background: color-mix(in oklab, var(--wall) 90%, #fff);
+}
+.book article[data-dark="true"],
+.desk article[data-dark="true"] {
+  color: #fff;
+}
+.words {
+  min-width: 0;
+  max-width: 24ch;
+  font-family: var(--caslon-condensed), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(36px, 5.6vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.words[data-size="huge"] {
+  font-size: clamp(64px, 13vw, 200px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  padding-bottom: 0.1em;
+}
+.words[data-size="plain"] {
+  max-width: 40ch;
+  font-size: clamp(26px, 3vw, 44px);
+  line-height: 1.1;
+}
+.who {
+  flex: none;
+  max-width: 240px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.who .ink {
+  margin: 0 0 10px auto;
+}
+
+@media (orientation: landscape) {
+  .shelf article:not(:only-child) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .shelf article:not(:only-child) .words {
+    font-size: clamp(32px, 4.6vw, 72px);
+  }
+  .shelf article:not(:only-child) .words[data-size="huge"] {
+    font-size: clamp(44px, 6.8vw, 108px);
+  }
+  .shelf article:not(:only-child) .who {
+    text-align: left;
+  }
+  .shelf article:not(:only-child) .who .ink {
+    margin-left: 0;
+  }
+}
+
+.desk {
+  margin-top: clamp(20px, 3vw, 48px);
+}
+.desk article {
+  flex-wrap: wrap;
+}
+.desk .words {
+  flex: 1;
+  font-size: clamp(26px, 3vw, 44px);
+  line-height: 1.1;
+  padding: 0;
+}
+.decide {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.decide button {
+  cursor: pointer;
+}
+.enter {
+  padding: 48px var(--side);
+}
+
+@media (orientation: portrait) {
+  .first {
+    min-height: 0;
+  }
+  .pen,
+  .rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pen > button {
+    justify-self: start;
+  }
+  .pen:not([data-begun="true"]) .rest {
+    display: none;
+  }
+  @starting-style {
+    .pen[data-begun="true"] .rest {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .pen {
+    padding-bottom: calc(var(--side) + 28px);
+  }
+  .mine,
+  .shelf,
+  .book article,
+  .desk article {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mine {
+    margin-top: 48px;
+  }
+  .book article {
+    flex: none;
+  }
+  .who {
+    max-width: none;
+    text-align: left;
+  }
+  .who .ink {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rest {
+    transform: none;
+  }
+}
