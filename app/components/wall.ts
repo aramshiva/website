@@ -76,6 +76,7 @@ void main() {
 }`;
 
 const CHANNELS = 5; // r, g, b, opening, smoke
+const STARTS = [40, 200, 340, 380];
 
 export class HoleWall {
   private light!: WebGLProgram;
@@ -102,7 +103,7 @@ export class HoleWall {
 
   private frame = 0;
   private last = 0;
-  private t = 40 + Math.random() * 400;
+  private t = STARTS[Math.floor(Math.random() * STARTS.length)];
   private hand = { x: 0, y: 0, on: 0, wants: 0 };
   private family: string;
   private calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -162,8 +163,7 @@ export class HoleWall {
     for (let y = 0, i = 0; y < rows; y++)
       for (let x = 0; x < cols; x++, i++)
         wait[i] = this.calm.matches ? 0 : (Math.hypot(x - cx, y - cy) / far) * span + Math.random() * 0.06;
-    if (scene.kind === "ink" && !this.calm.matches)
-      for (let i = 0; i < wait.length; i++) if (this.order[i]) wait[i] = this.order[i];
+    if (scene.kind === "ink" && !this.calm.matches) wait.set(this.order);
     this.settled = false;
     this.wake();
   }
@@ -288,7 +288,7 @@ export class HoleWall {
           open = (0.12 + 0.82 * Math.pow(0.3 * r + 0.59 * gr + 0.11 * b, 0.75)) * (0.22 + 0.78 * hush);
         } else {
           open = (px[p + 3] / 255) * 0.88;
-          smoke = scene.kind === "ink" ? 0 : 0.14 + 0.86 * hush;
+          smoke = scene.kind === "ink" ? px[p + 3] / 255 : 0.14 + 0.86 * hush;
         }
         goal[g] = red;
         goal[g + 1] = green;
@@ -366,7 +366,7 @@ export class HoleWall {
       for (let k = 1; k <= steps; k++) {
         const cx = Math.round((px + ((x - px) * k) / steps) * fit + left);
         const cy = Math.round((py + ((y - py) * k) / steps) * fit + top);
-        const at = 0.2 + ((gone + (long * k) / steps) / total) * time;
+        const at = 0.3 + ((gone + (long * k) / steps) / total) * time;
         for (let v = Math.max(0, cy - reach); v <= Math.min(rows - 1, cy + reach); v++)
           for (let u = Math.max(0, cx - reach); u <= Math.min(cols - 1, cx + reach); u++) order[v * cols + u] ||= at;
       }
@@ -395,13 +395,15 @@ export class HoleWall {
 
   private ease(dt: number) {
     const { now, goal, wait, bytes, cols, rows, gl } = this;
-    const step = 1 - Math.exp(-dt * (this.scene.kind === "flood" ? 16 : 10));
+    const inking = this.scene.kind === "ink";
+    const step = 1 - Math.exp(-dt * (this.scene.kind === "flood" || inking ? 16 : 10));
     let moving = false;
     for (let y = 0, i = 0; y < rows; y++)
       for (let x = 0; x < cols; x++, i++) {
         const g = i * CHANNELS;
         if (wait[i] > 0) {
           wait[i] -= dt;
+          if (inking) for (let c = 3; c < CHANNELS; c++) now[g + c] *= 1 - step;
           moving = true;
         } else
           for (let c = 0; c < CHANNELS; c++) {

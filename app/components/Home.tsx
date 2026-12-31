@@ -213,9 +213,7 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
             </a>
           </li>
         </ul>
-        <div className={styles.rooms}>
-          <p>Aram Shiva</p>
-          <ul>
+        <ul className={styles.rooms}>
           <li>
             <Link href="/photos" style={own("#24D3E0")} onClick={enter("/photos", room)} {...show(photo)}>
               Photos
@@ -231,8 +229,7 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
               Guestbook
             </Link>
           </li>
-          </ul>
-        </div>
+        </ul>
         <ul className={styles.elsewhere}>
           <li><a href="https://github.com/aramshiva">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/armsh/">LinkedIn</a></li>
