@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { FLICKR_USER } from "@/lib/flickr";
 
 export async function GET() {
   try {
@@ -33,7 +34,7 @@ export async function GET() {
     const params = new URLSearchParams({
       method: "flickr.people.getPublicPhotos",
       api_key: process.env.FLICKR_KEY!,
-      user_id: process.env.NEXT_PUBLIC_FLICKR_USER!,
+      user_id: FLICKR_USER,
       extras,
       per_page: "500",
       format: "json",

@@ -34,7 +34,8 @@ export interface Details {
   settings: string[];
 }
 
-export const FLICKR = `https://www.flickr.com/photos/${process.env.NEXT_PUBLIC_FLICKR_USER}`;
+export const FLICKR_USER = "191297914@N06";
+export const FLICKR = `https://www.flickr.com/photos/${FLICKR_USER}`;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function flickr(method: string, params: Record<string, string>): Promise<any> {
@@ -62,7 +63,7 @@ const titled = (title: string) => (/^P\d+$/.test(title) ? "" : title);
 // empty when flickr is unavailable
 export async function getPhotos(): Promise<Photo[]> {
   const data = await flickr("flickr.people.getPublicPhotos", {
-    user_id: process.env.NEXT_PUBLIC_FLICKR_USER ?? "",
+    user_id: FLICKR_USER,
     extras: "date_taken,url_n,url_z,url_l,url_k",
     per_page: "500",
   });
@@ -113,7 +114,7 @@ export async function getPhoto(id: string) {
     flickr("flickr.photos.getExif", { photo_id: id }),
   ]);
   // the api key can read any public photo
-  if (!info || !sizes || info.photo.owner.nsid !== process.env.NEXT_PUBLIC_FLICKR_USER) return null;
+  if (!info || !sizes || info.photo.owner.nsid !== FLICKR_USER) return null;
 
   const list = sizes.sizes.size as { label: string; width: number; height: number; source: string }[];
   const size =

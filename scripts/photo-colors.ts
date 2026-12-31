@@ -1,11 +1,12 @@
 // usage: bun scripts/photo-colors.ts
+import { FLICKR_USER } from "../lib/flickr";
 import { writeFileSync } from "node:fs";
 import { measure } from "../lib/photo-color";
 
 const query = new URLSearchParams({
   method: "flickr.people.getPublicPhotos",
   api_key: process.env.FLICKR_KEY!,
-  user_id: process.env.NEXT_PUBLIC_FLICKR_USER!,
+  user_id: FLICKR_USER,
   extras: "url_n",
   per_page: "500",
   format: "json",
