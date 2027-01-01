@@ -2,7 +2,6 @@ import { blend, bySpectrum, isGrey, toPaint, type Lab, type Paint } from "./colo
 import { hang, inOrder } from "./hang";
 import { colorOf } from "./photo-color";
 
-// landscape only
 const HUGE = new Set([
   "55196441855", // cherry blossom trees
   "54926249151", // time is fleeting

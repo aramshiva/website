@@ -13,6 +13,9 @@ const FLOOD_MS = 620;
 const TYPED_MS = 3500;
 const LOGOS = { hcb: "/logos/hcb-mark.svg", codeday: "/logos/codeday-mark.png" };
 
+type Slide = { src: string; y: number; image?: HTMLImageElement };
+
+const isReady = (slide?: Slide): slide is Required<Slide> => !!slide?.image?.complete && slide.image.naturalWidth > 0;
 const isTall = () => matchMedia("(orientation: portrait)").matches;
 const own = (color: string) => ({ "--own": color }) as React.CSSProperties;
 
@@ -22,7 +25,7 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
   const name = useRef<HTMLHeadingElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const wall = useRef<HoleWall | null>(null);
-  const images = useRef<{ image: HTMLImageElement; y: number }[]>([]);
+  const slides = useRef<Slide[]>([]);
   const logos = useRef<Record<string, HTMLImageElement>>({});
   const turn = useRef(0);
   const back = useRef(0);
@@ -45,6 +48,15 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
     [play],
   );
 
+  const loadAhead = useCallback(() => {
+    const all = slides.current;
+    for (const slide of [all[turn.current % all.length], all[(turn.current + 1) % all.length]]) {
+      if (!slide || slide.image) continue;
+      slide.image = new Image();
+      slide.image.src = `/_next/image?url=${encodeURIComponent(slide.src)}&w=640&q=75`;
+    }
+  }, []);
+
   useEffect(() => {
     let off = false;
     const family = getComputedStyle(name.current!).fontFamily;
@@ -63,11 +75,11 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
         logos.current[who] = new Image();
         logos.current[who].src = src;
       }
-      images.current = photos.map(({ src, y }) => {
-        const image = new Image();
-        image.src = `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`;
-        return { image, y };
-      });
+      slides.current = photos
+        .map((slide) => ({ slide, at: Math.random() }))
+        .sort((a, b) => a.at - b.at)
+        .map(({ slide }) => ({ ...slide }));
+      loadAhead();
     }, 600);
     return () => {
       off = true;
@@ -76,7 +88,7 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
       wall.current?.takeDown();
       wall.current = null;
     };
-  }, [photos]);
+  }, [photos, loadAhead]);
 
   useEffect(() => {
     let word = "";
@@ -132,9 +144,12 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
   };
 
   const photo = (): Scene => {
-    const ready = images.current.filter(({ image }) => image.complete && image.naturalWidth);
-    if (!ready.length) return { kind: "sign", lines: ["photos"], color: "#24D3E0" };
-    return { kind: "photo", ...ready[turn.current++ % ready.length] };
+    const due = slides.current[turn.current % slides.current.length];
+    const slide = isReady(due) ? due : slides.current.find(isReady);
+    if (!slide) return { kind: "sign", lines: ["photos"], color: "#24D3E0" };
+    if (slide === due) turn.current++;
+    loadAhead();
+    return { kind: "photo", image: slide.image, y: slide.y };
   };
 
   const signature = (): Scene =>
