@@ -7,11 +7,12 @@ const HUGE = new Set([
   "55196441855", // cherry blossom trees
   "54926249151", // time is fleeting
   "54885277146", // endless fields
-  "52951596351", // an invisible bridge
   "53071052432", // london bridge (is not this bridge)
   "55204796172", // paragliding in sunny san diego
-  "53072029050", // rising balloons
   "53071628591", // oxford towers
+  "55679919050", // camel!
+  "54909931357", // the train has arrived
+  "55679512356", // above the sky
 ]);
 
 export interface Photo {

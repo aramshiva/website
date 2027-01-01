@@ -7,7 +7,7 @@ export type Scene =
   | { kind: "sign"; lines: string[]; color: string }
   | { kind: "logo"; image: HTMLImageElement; color: string }
   | { kind: "photo"; image: HTMLImageElement; y: number }
-  | { kind: "ink"; ink: Ink }
+  | { kind: "ink"; inks: Ink[] }
   | { kind: "flood"; color: string };
 
 type Point = { x: number; y: number };
@@ -261,7 +261,7 @@ export class HoleWall {
       const { naturalWidth: w, naturalHeight: h } = scene.image;
       const fit = Math.max(cols / w, floor / h);
       pen.drawImage(scene.image, (cols - w * fit) / 2, (floor - h * fit) * scene.y, w * fit, h * fit);
-    } else if (scene.kind === "ink") this.sign(scene.ink, floor);
+    } else if (scene.kind === "ink") this.sign(scene.inks, floor);
     const px = pen.getImageData(0, 0, cols, rows).data;
     const flat = "color" in scene ? rgb(scene.color) : [1, 1, 1];
 
@@ -341,36 +341,50 @@ export class HoleWall {
     }
   }
 
-  private sign(ink: Ink, floor: number) {
+  private sign(inks: Ink[], floor: number) {
     const { pen, cols, rows, order } = this;
-    const box = boundsOf(ink);
-    const fit = Math.min((cols * 0.8) / box.width, (floor * 0.74) / box.height);
-    const left = (cols - box.width * fit) / 2 - box.x * fit;
-    const top = (floor - box.height * fit) / 2 - box.y * fit;
-    const thick = Math.max(2.6, cols / 40);
-    pen.setTransform(fit, 0, 0, fit, left, top);
-    pen.strokeStyle = "#fff";
-    pen.lineWidth = thick / fit;
-    pen.lineCap = pen.lineJoin = "round";
-    for (const stroke of ink) pen.stroke(new Path2D(toPath(stroke)));
+    const { gap, lines } = arrange(inks.map(frame), cols * 0.92, floor * 0.84);
+    const most = cols / 40;
+    let top = (floor - lines.reduce((sum, l) => sum + l.tall, gap * (lines.length - 1))) / 2;
+    let n = 0;
 
+    pen.strokeStyle = "#fff";
+    pen.lineCap = pen.lineJoin = "round";
     order.fill(0);
-    const points = ink.flatMap((s) => s.flatMap((_, i) => (i % 2 ? [] : [[s[i], s[i + 1], i ? s[i - 2] : s[i], i ? s[i - 1] : s[i + 1]]])));
-    const total = points.reduce((sum, [x, y, px, py]) => sum + Math.hypot(x - px, y - py), 0) || 1;
-    const time = Math.min(1.5, Math.max(0.5, total / 700));
-    const reach = Math.ceil(thick / 2 + 1);
-    let gone = 0;
-    for (const [x, y, px, py] of points) {
-      const long = Math.hypot(x - px, y - py);
-      const steps = Math.max(1, Math.ceil(long * fit));
-      for (let k = 1; k <= steps; k++) {
-        const cx = Math.round((px + ((x - px) * k) / steps) * fit + left);
-        const cy = Math.round((py + ((y - py) * k) / steps) * fit + top);
-        const at = 0.3 + ((gone + (long * k) / steps) / total) * time;
-        for (let v = Math.max(0, cy - reach); v <= Math.min(rows - 1, cy + reach); v++)
-          for (let u = Math.max(0, cx - reach); u <= Math.min(cols - 1, cx + reach); u++) order[v * cols + u] ||= at;
+    for (const { boxes, tall, wide } of lines) {
+      let left = (cols - wide) / 2;
+      for (const box of boxes) {
+        const ink = inks[n];
+        const thick = Math.max(1.5, Math.min(most, tall / 11));
+        const reach = Math.ceil(thick / 2 + 1);
+        const fit = (tall - thick) / box.height;
+        const dx = left + thick / 2 - box.x * fit;
+        const dy = top + thick / 2 - box.y * fit;
+        pen.setTransform(fit, 0, 0, fit, dx, dy);
+        pen.lineWidth = thick / fit;
+        for (const stroke of ink) pen.stroke(new Path2D(toPath(stroke)));
+
+        const points = ink.flatMap((s) => s.flatMap((_, i) => (i % 2 ? [] : [[s[i], s[i + 1], i ? s[i - 2] : s[i], i ? s[i - 1] : s[i + 1]]])));
+        const total = points.reduce((sum, [x, y, px, py]) => sum + Math.hypot(x - px, y - py), 0) || 1;
+        const time = Math.min(1.5, Math.max(0.5, total / 700)) / Math.sqrt(inks.length);
+        const start = 0.3 + n * 0.11;
+        let gone = 0;
+        for (const [x, y, px, py] of points) {
+          const long = Math.hypot(x - px, y - py);
+          const steps = Math.max(1, Math.ceil(long * fit));
+          for (let k = 1; k <= steps; k++) {
+            const cx = Math.round((px + ((x - px) * k) / steps) * fit + dx);
+            const cy = Math.round((py + ((y - py) * k) / steps) * fit + dy);
+            const at = start + ((gone + (long * k) / steps) / total) * time;
+            for (let v = Math.max(0, cy - reach); v <= Math.min(rows - 1, cy + reach); v++)
+              for (let u = Math.max(0, cx - reach); u <= Math.min(cols - 1, cx + reach); u++) order[v * cols + u] ||= at;
+          }
+          gone += long;
+        }
+        left += (box.width / box.height) * tall + gap;
+        n++;
       }
-      gone += long;
+      top += tall + gap;
     }
   }
 
@@ -443,6 +457,39 @@ export class HoleWall {
     gl.uniform1f(at.get("tall")!, this.canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+}
+
+type Box = ReturnType<typeof boundsOf>;
+
+// a flat line gets a taller box
+function frame(ink: Ink): Box {
+  const { x, y, width, height } = boundsOf(ink);
+  const tall = Math.max(height, width / 8);
+  return { x, y: y - (tall - height) / 2, width, height: tall };
+}
+
+// of every way to break the boxes into lines, the one with the tallest shortest line
+function arrange(boxes: Box[], across: number, down: number) {
+  const gap = across * 0.055;
+  let best: { boxes: Box[]; tall: number; wide: number }[] = [];
+  let score = 0;
+  for (let breaks = 0; breaks < 1 << (boxes.length - 1); breaks++) {
+    const groups: Box[][] = [[]];
+    boxes.forEach((box, i) => {
+      groups[groups.length - 1].push(box);
+      if ((breaks >> i) & 1) groups.push([]);
+    });
+    const room = (down - gap * (groups.length - 1)) / groups.length;
+    const lines = groups.map((group) => {
+      const ratio = group.reduce((sum, b) => sum + b.width / b.height, 0);
+      const gaps = gap * (group.length - 1);
+      const tall = Math.min(room, (across - gaps) / ratio);
+      return { boxes: group, tall, wide: ratio * tall + gaps };
+    });
+    const least = Math.min(...lines.map((l) => l.tall));
+    if (least > score) [best, score] = [lines, least];
+  }
+  return { gap, lines: best };
 }
 
 function rgb(hex: string) {

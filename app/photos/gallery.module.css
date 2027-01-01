@@ -46,6 +46,7 @@
   aspect-ratio: var(--ratio);
   transition: transform .15s ease;
 }
+.hang .row a { flex-grow: calc(var(--ratio) * 100); }
 .hang a:active { transform: scale(.985); }
 .hang img { position: absolute; inset: 0; object-fit: cover; }
 

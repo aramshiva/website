@@ -25,7 +25,6 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
   const images = useRef<{ image: HTMLImageElement; y: number }[]>([]);
   const logos = useRef<Record<string, HTMLImageElement>>({});
   const turn = useRef(0);
-  const signer = useRef(0);
   const back = useRef(0);
   const gone = useRef(false);
   const speaking = useRef(false);
@@ -139,7 +138,7 @@ export default function Home({ photos, room, inks }: { photos: { src: string; y:
   };
 
   const signature = (): Scene =>
-    inks.length ? { kind: "ink", ink: inks[signer.current++ % inks.length] } : { kind: "sign", lines: ["hi"], color: "#81D03B" };
+    inks.length ? { kind: "ink", inks } : { kind: "sign", lines: ["hi"], color: "#81D03B" };
 
   const copy = async () => {
     // assembled at runtime to hide the address from scrapers
